@@ -2,6 +2,7 @@ package adopet.selenium.pages.adoptionrequests;
 
 import adopet.selenium.base.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -130,9 +131,15 @@ public class AdoptionRequestEditPage extends BasePage {
     public AdoptionRequestsListPage submitSuccess() {
         click(SUBMIT);
 
-        new WebDriverWait(driver, Duration.ofSeconds(10)).until(d -> {
-            String title = d.findElement(PAGE_TITLE).getText().trim();
-            return "Solicitações de adoção".equals(title);
+        wait.until(driver -> {
+            try {
+                String title = driver.findElement(PAGE_TITLE).getText();
+                return "Solicitações de adoção".equals(title);
+            } catch (StaleElementReferenceException ignored) {
+                return false;
+            } catch (Exception ignored) {
+                return false;
+            }
         });
 
         return new AdoptionRequestsListPage(driver);
@@ -140,6 +147,18 @@ public class AdoptionRequestEditPage extends BasePage {
 
     public AdoptionRequestsListPage backToList() {
         click(LINK_BACK);
+
+        wait.until(driver -> {
+            try {
+                String title = driver.findElement(PAGE_TITLE).getText();
+                return "Solicitações de adoção".equals(title);
+            } catch (StaleElementReferenceException ignored) {
+                return false;
+            } catch (Exception ignored) {
+                return false;
+            }
+        });
+
         return new AdoptionRequestsListPage(driver);
     }
 }
